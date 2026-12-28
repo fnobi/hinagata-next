@@ -2,9 +2,9 @@
 
 このディレクトリは Firebase（GCP）向けです。S3 へデプロイする場合（`.github/workflows/sample_s3.yml`）は [aws/README.md](aws/README.md) を参照してください。
 
-GitHub Actions (`.github/workflows/sample_firebase.yml`) から Firebase Hosting + Cloud Functions (2nd gen) へデプロイするための GCP 側リソース（Workload Identity Federation + デプロイ用サービスアカウント）をセットアップします。
+GitHub Actions (`.github/workflows/sample_firebase.yml`) から Firebase Hosting へデプロイするための GCP 側リソース（Workload Identity Federation + デプロイ用サービスアカウント）をセットアップします。
 
-前提として、対象の Firebase プロジェクト自体（GCP プロジェクト作成 & Firebase 有効化）は既存のものを使用します。ここでは作成しません。また 2nd gen Cloud Functions のデプロイには Blaze（従量課金）プランが必要です。未設定の場合は先に Firebase Console から切り替えてください。
+前提として、対象の Firebase プロジェクト自体（GCP プロジェクト作成 & Firebase 有効化）は既存のものを使用します。ここでは作成しません。
 
 state はローカルファイル（`terraform.tfstate`）で管理します。リポジトリにコミットしないでください。
 
@@ -50,21 +50,19 @@ Firebase プロジェクト ID（`NEXT_PUBLIC_FIREBASE_PROJECT_ID` ほか `fireb
 ## 作成されるリソース
 
 - Workload Identity Pool / Provider（GitHub Actions OIDC、`assertion.repository` を対象リポジトリに限定）
-- デプロイ用サービスアカウント（`roles/firebasehosting.admin`, `roles/cloudfunctions.admin`, `roles/run.admin`, `roles/iam.serviceAccountUser`, `roles/artifactregistry.writer`, `roles/secretmanager.secretAccessor` を付与）
+- デプロイ用サービスアカウント（`roles/firebasehosting.admin` を付与）
 - 上記サービスアカウントに対する、対象リポジトリからの Workload Identity 経由の権限借用（`roles/iam.workloadIdentityUser`）
-- 必要な API の有効化（IAM, IAM Credentials, STS, Firebase Hosting, Cloud Functions, Cloud Run, Cloud Build, Artifact Registry, Eventarc, Secret Manager, Cloud Resource Manager）
+- 必要な API の有効化（IAM, IAM Credentials, STS, Firebase Hosting, Cloud Resource Manager）
 
-`roles/secretmanager.secretAccessor` は読み取り専用（シークレットの作成や、他のサービスアカウントへのアクセス権付与はできない）で、通常デプロイ時に `defineSecret` が参照するシークレットの最新バージョンを解決するためだけに使う。シークレット自体の作成や、関数の実行サービスアカウントへのアクセス権付与（`roles/secretmanager.admin`相当の操作）は、Terraformでは管理せず、次項の通り開発者が手動で行う。
+## Cloud Functions もデプロイする場合
 
-## functions の Basic 認証用シークレット（初回のみ・手動）
+標準構成では Hosting だけをデプロイします。`packages/functions` も GitHub Actions からデプロイする場合は、次の変更を加えてください。
 
-`packages/functions` は `**` にマッチする全リクエストを Basic 認証で保護する Cloud Function (`webApp`) です。シークレット自体の作成・値の設定は Firebase CLI から行います。
+- Firebase プロジェクトを Blaze（従量課金）プランに切り替える（2nd gen Cloud Functions に必要）
+- `main.tf` の `google_project_service.required` に次の API を追加する
+  - `cloudbilling`, `cloudfunctions`, `run`, `cloudbuild`, `artifactregistry`, `eventarc`（いずれも `.googleapis.com`）
+- `main.tf` の `google_project_iam_member.github_actions_roles` に次のロールを追加する
+  - `roles/cloudfunctions.admin`, `roles/run.admin`, `roles/iam.serviceAccountUser`, `roles/artifactregistry.writer`
+- `sample_firebase.yml` のデプロイ対象を `--only hosting,functions` にする
 
-```bash
-firebase functions:secrets:set BASIC_AUTH_CREDENTIALS --project <FirebaseプロジェクトID>
-# プロンプトで "user:pass" 形式の値を入力（未作成なら secrets:set がシークレットも作成する）
-```
-
-続けて、`secretmanager.admin` 相当の権限を持つ開発者自身のアカウントで一度 `firebase deploy --only functions --project <FirebaseプロジェクトID>` を実行してください。関数が参照するシークレットに実行サービスアカウントがアクセスできない場合、Firebase CLI がこのタイミングで `roles/secretmanager.secretAccessor` を自動的に付与します。この付与さえ済んでいれば、以降の（GitHub Actions経由の）通常デプロイは読み取り権限だけで完結します。
-
-値を変更した場合は関数の再デプロイが必要です（`firebase deploy --only functions`）。
+関数で `defineSecret` を使う場合は、`secretmanager.googleapis.com` と `roles/secretmanager.secretAccessor` も必要です。

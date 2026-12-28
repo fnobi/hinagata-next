@@ -18,6 +18,7 @@
 
 - `packages/web` — Next.js アプリ本体
 - `packages/core` — 共有型・純粋ユーティリティ
+- `packages/functions` — Firebase Functions（標準ではデプロイ対象外）
 
 ## 開発手順
 
@@ -52,6 +53,12 @@ pnpm build
 NEXT_PUBLIC_BASE_PATH=/myapp pnpm build
 # → dist/myapp/ 以下に出力
 ```
+
+### デプロイ
+
+`.github/workflows/sample_firebase.yml` が、静的ファイルを Firebase Hosting にデプロイするサンプルです。必要な GCP 側の設定は [terraform/README.md](terraform/README.md) を参照してください。
+
+アクセス制限は付かないため、URL を知っていれば誰でも閲覧できます。制限が必要な場合は、別のホスティング環境を使ってください。
 
 ### Lint / Test
 

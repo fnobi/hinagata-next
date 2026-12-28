@@ -7,11 +7,6 @@ on:
 
 env:
   ACTIONS_LOCK_FILE: pnpm-lock.yaml
-  # Cloud Functionsの静的ファイル配信先ディレクトリ名。
-  # scripts/prepare-firebase-deploy.js の移動先と、
-  # packages/functions/src/module/webApp.ts(firebase-functions paramsのdefineString経由)
-  # の読み込み元で一致している必要がある。
-  FUNCTIONS_PUBLIC_DIR_NAME: public
 
   # 以下はダミー値。実際にデプロイする際は対象のFirebaseプロジェクトの値に書き換える
   # （値は packages/web/src/common/firebaseConfig.ts が参照する）。
@@ -62,10 +57,7 @@ jobs:
       - name: install dependencies
         run: pnpm install
 
-      - name: write firebase functions params
-        run: echo "FUNCTIONS_PUBLIC_DIR_NAME=${{ env.FUNCTIONS_PUBLIC_DIR_NAME }}" > packages/functions/.env.${{ env.NEXT_PUBLIC_FIREBASE_PROJECT_ID }}
-
       - name: firebase deploy
         env:
           GOOGLE_OAUTH_ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
-        run: pnpm exec firebase deploy --only hosting,functions --project ${{ env.NEXT_PUBLIC_FIREBASE_PROJECT_ID }} --force
+        run: pnpm exec firebase deploy --only hosting --project ${{ env.NEXT_PUBLIC_FIREBASE_PROJECT_ID }}
