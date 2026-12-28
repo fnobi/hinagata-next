@@ -1,5 +1,7 @@
 # terraform
 
+このディレクトリは Firebase（GCP）向けです。S3 へデプロイする場合（`.github/workflows/sample_s3.yml`）は [aws/README.md](aws/README.md) を参照してください。
+
 GitHub Actions (`.github/workflows/sample_firebase.yml`) から Firebase Hosting + Cloud Functions (2nd gen) へデプロイするための GCP 側リソース（Workload Identity Federation + デプロイ用サービスアカウント）をセットアップします。
 
 前提として、対象の Firebase プロジェクト自体（GCP プロジェクト作成 & Firebase 有効化）は既存のものを使用します。ここでは作成しません。また 2nd gen Cloud Functions のデプロイには Blaze（従量課金）プランが必要です。未設定の場合は先に Firebase Console から切り替えてください。

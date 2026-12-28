@@ -8,10 +8,14 @@ on:
 env:
   ACTIONS_INSTALL_COMMAND: pnpm install
   ACTIONS_BUILD_COMMAND: pnpm run build
-  ACTIONS_BUILD_DIST: dist
+  ACTIONS_BUILD_DIST: packages/web/dist
   ACTIONS_LOCK_FILE: pnpm-lock.yaml
 
   NEXT_PUBLIC_SITE_ORIGIN: https://example.com
+
+permissions:
+  id-token: write
+  contents: read
 
 jobs:
   deploy:
@@ -40,8 +44,7 @@ jobs:
       - name: Configure AWS Credentials
         uses: aws-actions/configure-aws-credentials@v6
         with:
-          aws-access-key-id: ${{ secrets.ACCESS_KEY }}
-          aws-secret-access-key: ${{ secrets.SECRET_ACCESS_KEY }}
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
           aws-region: ap-northeast-1
 
       - name: aws sync
