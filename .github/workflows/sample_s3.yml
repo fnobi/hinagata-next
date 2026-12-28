@@ -8,7 +8,7 @@ on:
 env:
   ACTIONS_INSTALL_COMMAND: pnpm install
   ACTIONS_BUILD_COMMAND: pnpm run build
-  ACTIONS_BUILD_DIST: dist
+  ACTIONS_BUILD_DIST: packages/web/dist
   ACTIONS_LOCK_FILE: pnpm-lock.yaml
 
   NEXT_PUBLIC_SITE_ORIGIN: https://example.com
