@@ -5,13 +5,6 @@ resource "google_project_service" "required" {
     "sts.googleapis.com",
     "firebasehosting.googleapis.com",
     "cloudresourcemanager.googleapis.com",
-    "cloudbilling.googleapis.com",
-    "cloudfunctions.googleapis.com",
-    "run.googleapis.com",
-    "cloudbuild.googleapis.com",
-    "artifactregistry.googleapis.com",
-    "eventarc.googleapis.com",
-    "secretmanager.googleapis.com",
   ])
 
   project            = var.project_id
@@ -61,20 +54,11 @@ resource "google_service_account_iam_member" "github_actions_wif_user" {
   member             = "principalSet://iam.googleapis.com/${google_iam_workload_identity_pool.github_actions.name}/attribute.repository/${var.github_repository}"
 }
 
-# Roles needed to deploy Hosting plus 2nd-gen Cloud Functions (which deploy as Cloud Run
-# services via Cloud Build), and to resolve the Basic auth secret's current version at
-# deploy time (secretAccessor is read-only; it cannot create secrets or grant IAM access
-# to them, unlike secretmanager.admin). Creating the secret and granting the function's
-# runtime service account access to it are one-time admin operations done manually by a
-# developer, see terraform/README.md.
+# Role needed to deploy Hosting. When also deploying Cloud Functions from GitHub Actions,
+# additional roles and APIs are required, see terraform/README.md.
 resource "google_project_iam_member" "github_actions_roles" {
   for_each = toset([
     "roles/firebasehosting.admin",
-    "roles/cloudfunctions.admin",
-    "roles/run.admin",
-    "roles/iam.serviceAccountUser",
-    "roles/artifactregistry.writer",
-    "roles/secretmanager.secretAccessor",
   ])
 
   project = var.project_id

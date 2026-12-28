@@ -6,17 +6,7 @@
       "**/.*"
     ],
     "predeploy": [
-      "pnpm --filter @hinagata-next/web build",
-      "node scripts/prepare-firebase-deploy.js"
-    ],
-    "rewrites": [
-      {
-        "source": "**",
-        "function": {
-          "functionId": "webApp",
-          "region": "asia-northeast1"
-        }
-      }
+      "pnpm --filter @hinagata-next/web build"
     ]
   },
   "functions": {
