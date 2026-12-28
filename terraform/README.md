@@ -25,10 +25,10 @@ terraform apply
 
 `terraform apply` 完了後に出力される値を、対象リポジトリの Variables（Settings → Secrets and variables → Actions → Variables）に設定します。いずれも秘匿情報ではないため Secrets は使いません。
 
-| GitHub Variable      | 値                                  |
-| --------------------- | ------------------------------------ |
-| `WIF_PROVIDER`        | output `workload_identity_provider` |
-| `WIF_SERVICE_ACCOUNT` | output `service_account_email`      |
+| GitHub Variable                  | 値                                  |
+| -------------------------------- | ----------------------------------- |
+| `GCP_WORKLOAD_IDENTITY_PROVIDER` | output `workload_identity_provider` |
+| `GCP_SERVICE_ACCOUNT`            | output `service_account_email`      |
 
 ```bash
 terraform output -raw workload_identity_provider
@@ -38,8 +38,8 @@ terraform output -raw service_account_email
 [GitHub CLI](https://cli.github.com/)（`gh`）を使う場合は、`terraform` ディレクトリで以下を実行すると output の値をそのまま Variables に設定できます（`gh auth login` 済みで、対象リポジトリへの admin 権限が必要です）。
 
 ```bash
-gh variable set WIF_PROVIDER --body "$(terraform output -raw workload_identity_provider)"
-gh variable set WIF_SERVICE_ACCOUNT --body "$(terraform output -raw service_account_email)"
+gh variable set GCP_WORKLOAD_IDENTITY_PROVIDER --body "$(terraform output -raw workload_identity_provider)"
+gh variable set GCP_SERVICE_ACCOUNT --body "$(terraform output -raw service_account_email)"
 
 # 設定内容の確認
 gh variable list
