@@ -31,7 +31,7 @@ variable "github_repository_ids" {
 }
 
 variable "github_environment" {
-  description = "GitHub Environment allowed to assume the deploy role. Keep in sync with the job's environment in sample_s3.yml."
+  description = "GitHub Environment allowed to assume the deploy role. Keep in sync with the job's environment in deploy_aws_s3.yml."
   type        = string
   default     = "development"
 }

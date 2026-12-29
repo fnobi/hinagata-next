@@ -56,12 +56,12 @@ NEXT_PUBLIC_BASE_PATH=/myapp pnpm build
 
 ### デプロイ
 
-静的ファイルをデプロイする GitHub Actions のサンプルです。
+静的ファイルを GitHub Actions でデプロイします。
 
 | デプロイ先       | ワークフロー                            | 必要な設定                                         |
 | ---------------- | --------------------------------------- | -------------------------------------------------- |
-| Firebase Hosting | `.github/workflows/sample_firebase.yml` | [terraform/README.md](terraform/README.md)         |
-| S3               | `.github/workflows/sample_s3.yml`       | [terraform/aws/README.md](terraform/aws/README.md) |
+| Firebase Hosting | `.github/workflows/deploy_firebase.yml` | [terraform/README.md](terraform/README.md)         |
+| S3               | `.github/workflows/deploy_aws_s3.yml`   | [terraform/aws/README.md](terraform/aws/README.md) |
 
 開発用と本番用のように、向き先だけが違うデプロイは、ワークフローを分けずに GitHub の [Environments](https://docs.github.com/ja/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments) で切り替えます。
 

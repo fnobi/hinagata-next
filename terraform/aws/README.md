@@ -1,6 +1,6 @@
 # terraform/aws
 
-GitHub Actions (`.github/workflows/sample_s3.yml`) から S3 へキーレスでデプロイするための AWS 側リソース（GitHub OIDC プロバイダ + デプロイ用 IAM ロール）をセットアップします。アクセスキーの発行は不要です。
+GitHub Actions (`.github/workflows/deploy_aws_s3.yml`) から S3 へキーレスでデプロイするための AWS 側リソース（GitHub OIDC プロバイダ + デプロイ用 IAM ロール）をセットアップします。アクセスキーの発行は不要です。
 
 デプロイ先の S3 バケット自体は既存のものを使用します。ここでは作成しません。
 
