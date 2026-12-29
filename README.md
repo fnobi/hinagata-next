@@ -65,12 +65,12 @@ NEXT_PUBLIC_BASE_PATH=/myapp pnpm build
 
 開発用と本番用のように、向き先だけが違うデプロイは、ワークフローを分けずに GitHub の [Environments](https://docs.github.com/ja/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments) で切り替えます。
 
-| ブランチ            | Environment   |
-| ------------------- | ------------- |
-| `sample`            | `development` |
-| `sample-production` | `production`  |
+| ブランチ  | Environment   |
+| --------- | ------------- |
+| `develop` | `development` |
+| `main`    | `production`  |
 
-ブランチを変える場合は、ワークフローの `on.push.branches` と `environment` を書き換えてください。
+どちらのワークフローも同じブランチで動くため、使わないデプロイ先のワークフローは削除してください。ブランチを変える場合は、ワークフローの `on.push.branches` と `environment` を書き換えてください。
 
 プロジェクト依存の値はワークフローに直接書かず、各 Environment の Variables（Settings → Environments → 対象の Environment → Environment variables）に設定します。同じ名前の値がリポジトリの Variables にもある場合は、Environment の値が優先されます。Environment 側の設定漏れに気づけるよう、環境ごとに違う値はリポジトリの Variables には置かないでください。
 
