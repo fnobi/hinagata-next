@@ -1,54 +1,15 @@
-name: build and deploy s3
+name: sample - s3
 
 on:
   push:
     branches:
       - sample
 
-env:
-  ACTIONS_INSTALL_COMMAND: pnpm install
-  ACTIONS_BUILD_COMMAND: pnpm run build
-  ACTIONS_BUILD_DIST: packages/web/dist
-  ACTIONS_LOCK_FILE: pnpm-lock.yaml
-
-  NEXT_PUBLIC_SITE_ORIGIN: https://example.com
-
+# 呼び出し先でOIDC認証を行うため、呼び出し元でも権限の付与が必要
 permissions:
   id-token: write
   contents: read
 
 jobs:
   deploy:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .node-version
-
-      - uses: pnpm/action-setup@v6
-
-      - uses: actions/cache@v6
-        with:
-          path: node_modules
-          key: ${{ runner.os }}-node-${{ hashFiles(format('**/{0}',env.ACTIONS_LOCK_FILE)) }}
-          restore-keys: ${{ runner.os }}-node-
-
-      - name: install dependencies
-        run: ${{ env.ACTIONS_INSTALL_COMMAND }}
-
-      - name: build
-        run: ${{ env.ACTIONS_BUILD_COMMAND }}
-
-      - name: Configure AWS Credentials
-        uses: aws-actions/configure-aws-credentials@v6
-        with:
-          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
-          aws-region: ap-northeast-1
-
-      - name: aws sync
-        env:
-          SYNC_FROM: ${{ env.ACTIONS_BUILD_DIST }}${{ env.NEXT_PUBLIC_BASE_PATH }}/
-          SYNC_TO: s3://sample-s3-bucket
-        run: aws s3 sync ${SYNC_FROM} ${SYNC_TO} --exact-timestamps --exclude "**/.*" --cache-control max-age=60 --delete
+    uses: ./.github/workflows/deploy_s3.yml

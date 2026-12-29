@@ -1,6 +1,6 @@
 # terraform/aws
 
-GitHub Actions (`.github/workflows/sample_s3.yml`) から S3 へキーレスでデプロイするための AWS 側リソース（GitHub OIDC プロバイダ + デプロイ用 IAM ロール）をセットアップします。アクセスキーの発行は不要です。
+GitHub Actions (`.github/workflows/deploy_s3.yml`) から S3 へキーレスでデプロイするための AWS 側リソース（GitHub OIDC プロバイダ + デプロイ用 IAM ロール）をセットアップします。アクセスキーの発行は不要です。
 
 デプロイ先の S3 バケット自体は既存のものを使用します。ここでは作成しません。
 
@@ -17,7 +17,7 @@ terraform plan -var="github_repository=owner/repo" -var="bucket_name=<バケッ�
 terraform apply -var="github_repository=owner/repo" -var="bucket_name=<バケット名>"
 ```
 
-- **デプロイするブランチ**：`sample` 以外の場合は `-var="github_branch=<ブランチ名>"` を指定し、ワークフローの `on.push.branches` と揃えてください
+- **デプロイするブランチ**：`sample` 以外の場合は `-var="github_branch=<ブランチ名>"` を指定し、呼び出し元のワークフロー（`sample_s3.yml`）の `on.push.branches` と揃えてください
 - **OIDC プロバイダが作成済みの場合**：GitHub の OIDC プロバイダは AWS アカウントに 1 つしか作れません。既にあるアカウントでは `-var="create_oidc_provider=false"` を指定してください
 
 ### 2026-07-15 以降に作成したリポジトリの場合
@@ -35,17 +35,19 @@ terraform apply \
 
 ## apply 後に GitHub 側へ設定するもの
 
-出力されるロールの ARN を、対象リポジトリの Variables（Settings → Secrets and variables → Actions → Variables）に設定します。秘匿情報ではないため Secrets は使いません。
+出力されるロールの ARN とデプロイ先の情報を、対象リポジトリの Variables（Settings → Secrets and variables → Actions → Variables）に設定します。いずれも秘匿情報ではないため Secrets は使いません。
 
-| GitHub Variable | 値                |
-| --------------- | ----------------- |
-| `AWS_ROLE_ARN`  | output `role_arn` |
+| GitHub Variable | 値                                           |
+| --------------- | -------------------------------------------- |
+| `AWS_ROLE_ARN`  | output `role_arn`                            |
+| `AWS_REGION`    | バケットのリージョン（例：`ap-northeast-1`） |
+| `AWS_S3_BUCKET` | デプロイ先のバケット名（`s3://` は付けない） |
 
 ```bash
 gh variable set AWS_ROLE_ARN --body "$(terraform output -raw role_arn)"
+gh variable set AWS_REGION --body "ap-northeast-1"
+gh variable set AWS_S3_BUCKET --body "<バケット名>"
 ```
-
-あわせて、`sample_s3.yml` の `SYNC_TO`（バケット名）と `aws-region` を対象に合わせて書き換えてください。
 
 アクセスキー方式から移行する場合は、デプロイの成功を確認した後、Secrets の `ACCESS_KEY` / `SECRET_ACCESS_KEY` と、AWS 側のアクセスキーを削除してください。
 

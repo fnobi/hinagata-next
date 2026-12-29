@@ -56,9 +56,23 @@ NEXT_PUBLIC_BASE_PATH=/myapp pnpm build
 
 ### デプロイ
 
-`.github/workflows/sample_firebase.yml` が、静的ファイルを Firebase Hosting にデプロイするサンプルです。必要な GCP 側の設定は [terraform/README.md](terraform/README.md) を参照してください。
+GitHub Actions のワークフローは、デプロイ処理と、ブランチに紐づいた呼び出し元に分かれています。
 
-アクセス制限は付かないため、URL を知っていれば誰でも閲覧できます。制限が必要な場合は、別のホスティング環境を使ってください。
+| デプロイ先       | デプロイ処理          | 呼び出し元のサンプル  | 必要な設定                                         |
+| ---------------- | --------------------- | --------------------- | -------------------------------------------------- |
+| Firebase Hosting | `deploy_firebase.yml` | `sample_firebase.yml` | [terraform/README.md](terraform/README.md)         |
+| S3               | `deploy_s3.yml`       | `sample_s3.yml`       | [terraform/aws/README.md](terraform/aws/README.md) |
+
+デプロイするブランチを変える場合は、`sample_*.yml` をコピーして `on.push.branches` を書き換えてください。プロジェクト依存の値はワークフローに直接書かず、リポジトリの Variables（Settings → Secrets and variables → Actions → Variables）に設定します。
+
+次の Variables は、どちらのデプロイ先でも使います（任意）。
+
+| GitHub Variable           | 値                                                       |
+| ------------------------- | -------------------------------------------------------- |
+| `NEXT_PUBLIC_SITE_ORIGIN` | 公開先のオリジン（未設定の場合は `https://example.com`） |
+| `NEXT_PUBLIC_BASE_PATH`   | サブディレクトリに配置する場合のパス（例：`/myapp`）     |
+
+Firebase Hosting の場合、アクセス制限は付かないため、URL を知っていれば誰でも閲覧できます。制限が必要な場合は、別のホスティング環境を使ってください。
 
 ### Lint / Test
 

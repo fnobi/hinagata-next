@@ -1,11 +1,11 @@
 variable "region" {
-  description = "AWS region of the deploy target. Keep in sync with aws-region in sample_s3.yml."
+  description = "AWS region of the deploy target. Keep in sync with the GitHub Actions variable AWS_REGION."
   type        = string
   default     = "ap-northeast-1"
 }
 
 variable "bucket_name" {
-  description = "Name of the existing S3 bucket to deploy to. Keep in sync with SYNC_TO in sample_s3.yml."
+  description = "Name of the existing S3 bucket to deploy to. Keep in sync with the GitHub Actions variable AWS_S3_BUCKET."
   type        = string
   default     = "sample-s3-bucket"
 }
