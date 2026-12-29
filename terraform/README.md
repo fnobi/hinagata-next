@@ -1,8 +1,8 @@
 # terraform
 
-このディレクトリは Firebase（GCP）向けです。S3 へデプロイする場合（`.github/workflows/sample_s3.yml`）は [aws/README.md](aws/README.md) を参照してください。
+このディレクトリは Firebase（GCP）向けです。S3 へデプロイする場合（`.github/workflows/deploy_aws_s3.yml`）は [aws/README.md](aws/README.md) を参照してください。
 
-GitHub Actions (`.github/workflows/sample_firebase.yml`) から Firebase Hosting へデプロイするための GCP 側リソース（Workload Identity Federation + デプロイ用サービスアカウント）をセットアップします。
+GitHub Actions (`.github/workflows/deploy_firebase.yml`) から Firebase Hosting へデプロイするための GCP 側リソース（Workload Identity Federation + デプロイ用サービスアカウント）をセットアップします。
 
 前提として、対象の Firebase プロジェクト自体（GCP プロジェクト作成 & Firebase 有効化）は既存のものを使用します。ここでは作成しません。
 
@@ -19,11 +19,20 @@ terraform plan
 terraform apply
 ```
 
-別プロジェクト（本番など）向けに実行する場合は `-var="project_id=<プロジェクトID>"` を指定してください。対象リポジトリが `fnobi/hinagata-next` 以外の場合は `-var="github_repository=owner/repo"` も指定してください。
+対象リポジトリが `fnobi/hinagata-next` 以外の場合は `-var="github_repository=owner/repo"` を指定してください。
+
+環境ごとに apply する場合は、state が混ざらないように [workspace](https://developer.hashicorp.com/terraform/language/state/workspaces) を分けてください。同じ state のまま変数だけを変えて apply すると、先に作った環境のリソースが置き換えられます。
+
+```bash
+terraform workspace new production
+terraform apply -var="project_id=<本番のプロジェクトID>"
+```
+
+元の環境に戻るときは `terraform workspace select default` を実行します。
 
 ## apply 後に GitHub 側へ設定するもの
 
-`terraform apply` 完了後に出力される値を、対象リポジトリの Variables（Settings → Secrets and variables → Actions → Variables）に設定します。いずれも秘匿情報ではないため Secrets は使いません。
+`terraform apply` 完了後に出力される値を、対象リポジトリの Environment（`development` / `production`）の Variables（Settings → Environments → 対象の Environment → Environment variables）に設定します。Environment は先に作成してください。いずれも秘匿情報ではないため Secrets は使いません。
 
 | GitHub Variable                  | 値                                  |
 | -------------------------------- | ----------------------------------- |
@@ -35,17 +44,35 @@ terraform output -raw workload_identity_provider
 terraform output -raw service_account_email
 ```
 
-[GitHub CLI](https://cli.github.com/)（`gh`）を使う場合は、`terraform` ディレクトリで以下を実行すると output の値をそのまま Variables に設定できます（`gh auth login` 済みで、対象リポジトリへの admin 権限が必要です）。
+[GitHub CLI](https://cli.github.com/)（`gh`）を使う場合は、`terraform` ディレクトリで以下を実行すると output の値をそのまま Variables に設定できます。本番用の値は、workspace を切り替えたうえで `--env production` を指定してください（`gh auth login` 済みで、対象リポジトリへの admin 権限が必要です）。
 
 ```bash
-gh variable set GCP_WORKLOAD_IDENTITY_PROVIDER --body "$(terraform output -raw workload_identity_provider)"
-gh variable set GCP_SERVICE_ACCOUNT --body "$(terraform output -raw service_account_email)"
+gh variable set GCP_WORKLOAD_IDENTITY_PROVIDER --env development --body "$(terraform output -raw workload_identity_provider)"
+gh variable set GCP_SERVICE_ACCOUNT --env development --body "$(terraform output -raw service_account_email)"
 
 # 設定内容の確認
-gh variable list
+gh variable list --env development
 ```
 
-Firebase プロジェクト ID（`NEXT_PUBLIC_FIREBASE_PROJECT_ID` ほか `firebaseConfig.ts` が参照する値）は Variables ではなく、`.github/workflows/sample_firebase.yml` の `env` に直接書かれたダミー値です。実際にデプロイする対象のプロジェクトに合わせて、このファイルの値を書き換えてください。
+### Firebase プロジェクトの値
+
+アプリのビルドとデプロイ先の指定に使う値も、同じ Environment の Variables に設定します。値は Firebase コンソールの「プロジェクトの設定」→「マイアプリ」にある `firebaseConfig` で確認できます。
+
+| GitHub Variable                            | `firebaseConfig` の項目 |
+| ------------------------------------------ | ----------------------- |
+| `NEXT_PUBLIC_FIREBASE_API_KEY`             | `apiKey`                |
+| `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`         | `authDomain`            |
+| `NEXT_PUBLIC_FIREBASE_DATABASE_URL`        | `databaseURL`           |
+| `NEXT_PUBLIC_FIREBASE_PROJECT_ID`          | `projectId`             |
+| `NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET`      | `storageBucket`         |
+| `NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID` | `messagingSenderId`     |
+| `NEXT_PUBLIC_FIREBASE_APP_ID`              | `appId`                 |
+
+`packages/web/.env.local` に対象プロジェクトの値を記入済みの場合は、リポジトリのルートで以下を実行するとまとめて設定できます。ファイル内のすべての値が Variables に登録されるため、秘匿情報が含まれていないことを確認してから実行してください。
+
+```bash
+gh variable set --env development --env-file packages/web/.env.local
+```
 
 ## 作成されるリソース
 
@@ -63,6 +90,6 @@ Firebase プロジェクト ID（`NEXT_PUBLIC_FIREBASE_PROJECT_ID` ほか `fireb
   - `cloudbilling`, `cloudfunctions`, `run`, `cloudbuild`, `artifactregistry`, `eventarc`（いずれも `.googleapis.com`）
 - `main.tf` の `google_project_iam_member.github_actions_roles` に次のロールを追加する
   - `roles/cloudfunctions.admin`, `roles/run.admin`, `roles/iam.serviceAccountUser`, `roles/artifactregistry.writer`
-- `sample_firebase.yml` のデプロイ対象を `--only hosting,functions` にする
+- `deploy_firebase.yml` のデプロイ対象を `--only hosting,functions` にする
 
 関数で `defineSecret` を使う場合は、`secretmanager.googleapis.com` と `roles/secretmanager.secretAccessor` も必要です。

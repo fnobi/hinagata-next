@@ -1,0 +1,17 @@
+name: setup
+description: Node.jsとpnpmを用意し、依存パッケージをインストールする（事前にcheckoutが必要）
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v7
+      with:
+        node-version-file: .node-version
+
+    - uses: pnpm/action-setup@v6
+      with:
+        cache: true
+
+    - name: install dependencies
+      shell: bash
+      run: pnpm install

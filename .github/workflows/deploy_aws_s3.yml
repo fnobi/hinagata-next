@@ -1,0 +1,41 @@
+name: deploy aws s3
+
+on:
+  push:
+    branches:
+      - develop
+      - main
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    # デプロイ先はブランチごとにEnvironmentで切り替える
+    environment: ${{ github.ref_name == 'main' && 'production' || 'development' }}
+    # プロジェクト依存の値はEnvironmentのVariablesで管理する（一覧: terraform/aws/README.md）。
+    # workflow直下のenvではEnvironmentの値を参照できないため、jobのenvに書く。
+    env:
+      NEXT_PUBLIC_SITE_ORIGIN: ${{ vars.NEXT_PUBLIC_SITE_ORIGIN }}
+      NEXT_PUBLIC_BASE_PATH: ${{ vars.NEXT_PUBLIC_BASE_PATH }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/setup
+
+      - name: build
+        run: pnpm run build
+
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: aws sync
+        env:
+          SYNC_FROM: packages/web/dist${{ env.NEXT_PUBLIC_BASE_PATH }}/
+          S3_BUCKET: ${{ vars.AWS_S3_BUCKET }}
+        run: aws s3 sync "${SYNC_FROM}" "s3://${S3_BUCKET:?AWS_S3_BUCKET is not set in GitHub Actions variables}" --exact-timestamps --exclude "**/.*" --cache-control max-age=60 --delete

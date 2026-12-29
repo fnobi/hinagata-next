@@ -4,9 +4,6 @@
     "ignore": [
       "firebase.json",
       "**/.*"
-    ],
-    "predeploy": [
-      "pnpm --filter @hinagata-next/web build"
     ]
   },
   "functions": {
