@@ -6,7 +6,7 @@
     "dev": "next",
     "build": "next build && npx tsx scripts/make-dist-dir.ts",
     "typecheck": "next typegen && tsc --noEmit",
-    "lint": "eslint --ext .ts,.tsx,.js --fix src",
+    "lint": "eslint --ext .ts,.tsx,.js src",
     "test": "jest",
     "find-deadcode": "ts-prune | grep -v src/pages | grep -v src/lib"
   },

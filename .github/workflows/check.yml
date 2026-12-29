@@ -19,6 +19,9 @@ jobs:
 
       - uses: ./.github/actions/setup
 
+      - name: lint
+        run: pnpm run lint
+
       - name: type check
         run: pnpm run typecheck
 

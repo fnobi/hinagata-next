@@ -6,6 +6,7 @@
     "dev": "pnpm --filter @hinagata-next/web dev",
     "build": "pnpm --filter @hinagata-next/web build",
     "typecheck": "pnpm -r typecheck",
+    "lint": "pnpm -r lint",
     "test": "pnpm -r test"
   },
   "devDependencies": {

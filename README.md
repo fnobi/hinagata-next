@@ -97,4 +97,10 @@ pnpm typecheck
 pnpm test
 ```
 
-プルリクエストでは、`.github/workflows/check.yml` が型チェック・テスト・ビルドを実行します。
+プルリクエストでは、`.github/workflows/check.yml` が Lint・型チェック・テスト・ビルドを実行します。
+
+`pnpm lint` は確認だけを行います。自動修正する場合は、対象のパッケージで `--fix` を付けて実行してください。
+
+```bash
+pnpm --filter @hinagata-next/web lint --fix
+```
