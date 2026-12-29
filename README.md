@@ -63,7 +63,20 @@ NEXT_PUBLIC_BASE_PATH=/myapp pnpm build
 | Firebase Hosting | `.github/workflows/sample_firebase.yml` | [terraform/README.md](terraform/README.md)         |
 | S3               | `.github/workflows/sample_s3.yml`       | [terraform/aws/README.md](terraform/aws/README.md) |
 
-プロジェクト依存の値はワークフローに直接書かず、リポジトリの Variables（Settings → Secrets and variables → Actions → Variables）に設定します。
+開発用と本番用のように、向き先だけが違うデプロイは、ワークフローを分けずに GitHub の [Environments](https://docs.github.com/ja/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments) で切り替えます。
+
+| ブランチ            | Environment   |
+| ------------------- | ------------- |
+| `sample`            | `development` |
+| `sample-production` | `production`  |
+
+ブランチを変える場合は、ワークフローの `on.push.branches` と `environment` を書き換えてください。
+
+プロジェクト依存の値はワークフローに直接書かず、各 Environment の Variables（Settings → Environments → 対象の Environment → Environment variables）に設定します。同じ名前の値がリポジトリの Variables にもある場合は、Environment の値が優先されます。Environment 側の設定漏れに気づけるよう、環境ごとに違う値はリポジトリの Variables には置かないでください。
+
+使わない Environment は設定不要です。各 Environment の「Deployment branches and tags」で、デプロイを許可するブランチを上の表のブランチに限定してください。限定しないと、他のブランチのワークフローからもその Environment を使えます。
+
+プライベートリポジトリで Environments を使うには、GitHub の有料プランが必要です。
 
 次の Variables は、どちらのデプロイ先でも使います（任意）。
 

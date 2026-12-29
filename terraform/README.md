@@ -19,11 +19,20 @@ terraform plan
 terraform apply
 ```
 
-別プロジェクト（本番など）向けに実行する場合は `-var="project_id=<プロジェクトID>"` を指定してください。対象リポジトリが `fnobi/hinagata-next` 以外の場合は `-var="github_repository=owner/repo"` も指定してください。
+対象リポジトリが `fnobi/hinagata-next` 以外の場合は `-var="github_repository=owner/repo"` を指定してください。
+
+環境ごとに apply する場合は、state が混ざらないように [workspace](https://developer.hashicorp.com/terraform/language/state/workspaces) を分けてください。同じ state のまま変数だけを変えて apply すると、先に作った環境のリソースが置き換えられます。
+
+```bash
+terraform workspace new production
+terraform apply -var="project_id=<本番のプロジェクトID>"
+```
+
+元の環境に戻るときは `terraform workspace select default` を実行します。
 
 ## apply 後に GitHub 側へ設定するもの
 
-`terraform apply` 完了後に出力される値を、対象リポジトリの Variables（Settings → Secrets and variables → Actions → Variables）に設定します。いずれも秘匿情報ではないため Secrets は使いません。
+`terraform apply` 完了後に出力される値を、対象リポジトリの Environment（`development` / `production`）の Variables（Settings → Environments → 対象の Environment → Environment variables）に設定します。Environment は先に作成してください。いずれも秘匿情報ではないため Secrets は使いません。
 
 | GitHub Variable                  | 値                                  |
 | -------------------------------- | ----------------------------------- |
@@ -35,19 +44,19 @@ terraform output -raw workload_identity_provider
 terraform output -raw service_account_email
 ```
 
-[GitHub CLI](https://cli.github.com/)（`gh`）を使う場合は、`terraform` ディレクトリで以下を実行すると output の値をそのまま Variables に設定できます（`gh auth login` 済みで、対象リポジトリへの admin 権限が必要です）。
+[GitHub CLI](https://cli.github.com/)（`gh`）を使う場合は、`terraform` ディレクトリで以下を実行すると output の値をそのまま Variables に設定できます。本番用の値は、workspace を切り替えたうえで `--env production` を指定してください（`gh auth login` 済みで、対象リポジトリへの admin 権限が必要です）。
 
 ```bash
-gh variable set GCP_WORKLOAD_IDENTITY_PROVIDER --body "$(terraform output -raw workload_identity_provider)"
-gh variable set GCP_SERVICE_ACCOUNT --body "$(terraform output -raw service_account_email)"
+gh variable set GCP_WORKLOAD_IDENTITY_PROVIDER --env development --body "$(terraform output -raw workload_identity_provider)"
+gh variable set GCP_SERVICE_ACCOUNT --env development --body "$(terraform output -raw service_account_email)"
 
 # 設定内容の確認
-gh variable list
+gh variable list --env development
 ```
 
 ### Firebase プロジェクトの値
 
-アプリのビルドとデプロイ先の指定に使う値も Variables に設定します。値は Firebase コンソールの「プロジェクトの設定」→「マイアプリ」にある `firebaseConfig` で確認できます。
+アプリのビルドとデプロイ先の指定に使う値も、同じ Environment の Variables に設定します。値は Firebase コンソールの「プロジェクトの設定」→「マイアプリ」にある `firebaseConfig` で確認できます。
 
 | GitHub Variable                            | `firebaseConfig` の項目 |
 | ------------------------------------------ | ----------------------- |
@@ -62,7 +71,7 @@ gh variable list
 `packages/web/.env.local` に対象プロジェクトの値を記入済みの場合は、リポジトリのルートで以下を実行するとまとめて設定できます。ファイル内のすべての値が Variables に登録されるため、秘匿情報が含まれていないことを確認してから実行してください。
 
 ```bash
-gh variable set --env-file packages/web/.env.local
+gh variable set --env development --env-file packages/web/.env.local
 ```
 
 ## 作成されるリソース

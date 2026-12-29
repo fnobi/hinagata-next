@@ -23,7 +23,8 @@ data "aws_iam_openid_connect_provider" "github_actions" {
   url = "https://${local.github_oidc_host}"
 }
 
-# Only workflows running on this exact repository and branch may assume the role.
+# Only jobs running in this exact repository and GitHub Environment may assume the role.
+# Branches are not checked here; restrict them with the environment's deployment branch policy.
 data "aws_iam_policy_document" "assume_role" {
   statement {
     actions = ["sts:AssumeRoleWithWebIdentity"]
@@ -42,7 +43,7 @@ data "aws_iam_policy_document" "assume_role" {
     condition {
       test     = "StringEquals"
       variable = "${local.github_oidc_host}:sub"
-      values   = ["repo:${local.subject_repository}:ref:refs/heads/${var.github_branch}"]
+      values   = ["repo:${local.subject_repository}:environment:${var.github_environment}"]
     }
   }
 }

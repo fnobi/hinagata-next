@@ -4,24 +4,7 @@ on:
   push:
     branches:
       - sample
-
-# プロジェクト依存の値はリポジトリのVariablesで管理する（一覧: terraform/README.md）
-env:
-  ACTIONS_LOCK_FILE: pnpm-lock.yaml
-
-  NEXT_PUBLIC_SITE_ORIGIN: ${{ vars.NEXT_PUBLIC_SITE_ORIGIN }}
-  NEXT_PUBLIC_BASE_PATH: ${{ vars.NEXT_PUBLIC_BASE_PATH }}
-
-  # このworkflowはfirebase hostingへのデプロイが前提のため、実行される時点で
-  # 対象のFirebaseプロジェクトが用意されている想定でtrueにしている。
-  NEXT_PUBLIC_FIREBASE_ENABLED: "true"
-  NEXT_PUBLIC_FIREBASE_API_KEY: ${{ vars.NEXT_PUBLIC_FIREBASE_API_KEY }}
-  NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: ${{ vars.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN }}
-  NEXT_PUBLIC_FIREBASE_DATABASE_URL: ${{ vars.NEXT_PUBLIC_FIREBASE_DATABASE_URL }}
-  NEXT_PUBLIC_FIREBASE_PROJECT_ID: ${{ vars.NEXT_PUBLIC_FIREBASE_PROJECT_ID }}
-  NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET: ${{ vars.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET }}
-  NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID: ${{ vars.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID }}
-  NEXT_PUBLIC_FIREBASE_APP_ID: ${{ vars.NEXT_PUBLIC_FIREBASE_APP_ID }}
+      - sample-production
 
 permissions:
   id-token: write
@@ -30,6 +13,26 @@ permissions:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    # デプロイ先はブランチごとにEnvironmentで切り替える
+    environment: ${{ github.ref_name == 'sample-production' && 'production' || 'development' }}
+    # プロジェクト依存の値はEnvironmentのVariablesで管理する（一覧: terraform/README.md）。
+    # workflow直下のenvではEnvironmentの値を参照できないため、jobのenvに書く。
+    env:
+      ACTIONS_LOCK_FILE: pnpm-lock.yaml
+
+      NEXT_PUBLIC_SITE_ORIGIN: ${{ vars.NEXT_PUBLIC_SITE_ORIGIN }}
+      NEXT_PUBLIC_BASE_PATH: ${{ vars.NEXT_PUBLIC_BASE_PATH }}
+
+      # このworkflowはfirebase hostingへのデプロイが前提のため、実行される時点で
+      # 対象のFirebaseプロジェクトが用意されている想定でtrueにしている。
+      NEXT_PUBLIC_FIREBASE_ENABLED: "true"
+      NEXT_PUBLIC_FIREBASE_API_KEY: ${{ vars.NEXT_PUBLIC_FIREBASE_API_KEY }}
+      NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: ${{ vars.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN }}
+      NEXT_PUBLIC_FIREBASE_DATABASE_URL: ${{ vars.NEXT_PUBLIC_FIREBASE_DATABASE_URL }}
+      NEXT_PUBLIC_FIREBASE_PROJECT_ID: ${{ vars.NEXT_PUBLIC_FIREBASE_PROJECT_ID }}
+      NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET: ${{ vars.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET }}
+      NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID: ${{ vars.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID }}
+      NEXT_PUBLIC_FIREBASE_APP_ID: ${{ vars.NEXT_PUBLIC_FIREBASE_APP_ID }}
     steps:
       - uses: actions/checkout@v7
 
@@ -62,4 +65,4 @@ jobs:
       - name: firebase deploy
         env:
           GOOGLE_OAUTH_ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
-        run: pnpm exec firebase deploy --only hosting --project "${NEXT_PUBLIC_FIREBASE_PROJECT_ID:?is not set in repository variables}"
+        run: pnpm exec firebase deploy --only hosting --project "${NEXT_PUBLIC_FIREBASE_PROJECT_ID:?is not set in GitHub Actions variables}"

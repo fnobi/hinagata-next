@@ -30,10 +30,10 @@ variable "github_repository_ids" {
   default = null
 }
 
-variable "github_branch" {
-  description = "Branch allowed to assume the deploy role. Keep in sync with the push trigger in sample_s3.yml."
+variable "github_environment" {
+  description = "GitHub Environment allowed to assume the deploy role. Keep in sync with the job's environment in sample_s3.yml."
   type        = string
-  default     = "sample"
+  default     = "development"
 }
 
 variable "role_name" {

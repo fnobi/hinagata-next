@@ -4,16 +4,7 @@ on:
   push:
     branches:
       - sample
-
-# プロジェクト依存の値はリポジトリのVariablesで管理する（一覧: terraform/aws/README.md）
-env:
-  ACTIONS_INSTALL_COMMAND: pnpm install
-  ACTIONS_BUILD_COMMAND: pnpm run build
-  ACTIONS_BUILD_DIST: packages/web/dist
-  ACTIONS_LOCK_FILE: pnpm-lock.yaml
-
-  NEXT_PUBLIC_SITE_ORIGIN: ${{ vars.NEXT_PUBLIC_SITE_ORIGIN }}
-  NEXT_PUBLIC_BASE_PATH: ${{ vars.NEXT_PUBLIC_BASE_PATH }}
+      - sample-production
 
 permissions:
   id-token: write
@@ -22,6 +13,18 @@ permissions:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    # デプロイ先はブランチごとにEnvironmentで切り替える
+    environment: ${{ github.ref_name == 'sample-production' && 'production' || 'development' }}
+    # プロジェクト依存の値はEnvironmentのVariablesで管理する（一覧: terraform/aws/README.md）。
+    # workflow直下のenvではEnvironmentの値を参照できないため、jobのenvに書く。
+    env:
+      ACTIONS_INSTALL_COMMAND: pnpm install
+      ACTIONS_BUILD_COMMAND: pnpm run build
+      ACTIONS_BUILD_DIST: packages/web/dist
+      ACTIONS_LOCK_FILE: pnpm-lock.yaml
+
+      NEXT_PUBLIC_SITE_ORIGIN: ${{ vars.NEXT_PUBLIC_SITE_ORIGIN }}
+      NEXT_PUBLIC_BASE_PATH: ${{ vars.NEXT_PUBLIC_BASE_PATH }}
     steps:
       - uses: actions/checkout@v7
 
@@ -53,4 +56,4 @@ jobs:
         env:
           SYNC_FROM: ${{ env.ACTIONS_BUILD_DIST }}${{ env.NEXT_PUBLIC_BASE_PATH }}/
           S3_BUCKET: ${{ vars.AWS_S3_BUCKET }}
-        run: aws s3 sync "${SYNC_FROM}" "s3://${S3_BUCKET:?AWS_S3_BUCKET is not set in repository variables}" --exact-timestamps --exclude "**/.*" --cache-control max-age=60 --delete
+        run: aws s3 sync "${SYNC_FROM}" "s3://${S3_BUCKET:?AWS_S3_BUCKET is not set in GitHub Actions variables}" --exact-timestamps --exclude "**/.*" --cache-control max-age=60 --delete
