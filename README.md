@@ -63,6 +63,8 @@ NEXT_PUBLIC_BASE_PATH=/myapp pnpm build
 | Firebase Hosting | `.github/workflows/deploy_firebase.yml` | [terraform/README.md](terraform/README.md)         |
 | S3               | `.github/workflows/deploy_aws_s3.yml`   | [terraform/aws/README.md](terraform/aws/README.md) |
 
+どちらも、共通の準備（Node.js / pnpm のセットアップと依存パッケージのインストール）を `.github/actions/setup` で行い、`pnpm build` で生成した `packages/web/dist` をデプロイします。`firebase deploy` はビルドを実行しないため、手元から Hosting にデプロイする場合は先に `pnpm build` を実行してください。
+
 開発用と本番用のように、向き先だけが違うデプロイは、ワークフローを分けずに GitHub の [Environments](https://docs.github.com/ja/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments) で切り替えます。
 
 | ブランチ  | Environment   |
