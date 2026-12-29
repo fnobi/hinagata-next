@@ -56,14 +56,14 @@ NEXT_PUBLIC_BASE_PATH=/myapp pnpm build
 
 ### デプロイ
 
-GitHub Actions のワークフローは、デプロイ処理と、ブランチに紐づいた呼び出し元に分かれています。
+静的ファイルをデプロイする GitHub Actions のサンプルです。
 
-| デプロイ先       | デプロイ処理          | 呼び出し元のサンプル  | 必要な設定                                         |
-| ---------------- | --------------------- | --------------------- | -------------------------------------------------- |
-| Firebase Hosting | `deploy_firebase.yml` | `sample_firebase.yml` | [terraform/README.md](terraform/README.md)         |
-| S3               | `deploy_s3.yml`       | `sample_s3.yml`       | [terraform/aws/README.md](terraform/aws/README.md) |
+| デプロイ先       | ワークフロー                            | 必要な設定                                         |
+| ---------------- | --------------------------------------- | -------------------------------------------------- |
+| Firebase Hosting | `.github/workflows/sample_firebase.yml` | [terraform/README.md](terraform/README.md)         |
+| S3               | `.github/workflows/sample_s3.yml`       | [terraform/aws/README.md](terraform/aws/README.md) |
 
-デプロイするブランチを変える場合は、`sample_*.yml` をコピーして `on.push.branches` を書き換えてください。プロジェクト依存の値はワークフローに直接書かず、リポジトリの Variables（Settings → Secrets and variables → Actions → Variables）に設定します。
+プロジェクト依存の値はワークフローに直接書かず、リポジトリの Variables（Settings → Secrets and variables → Actions → Variables）に設定します。
 
 次の Variables は、どちらのデプロイ先でも使います（任意）。
 

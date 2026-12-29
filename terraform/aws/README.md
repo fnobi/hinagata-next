@@ -1,6 +1,6 @@
 # terraform/aws
 
-GitHub Actions (`.github/workflows/deploy_s3.yml`) から S3 へキーレスでデプロイするための AWS 側リソース（GitHub OIDC プロバイダ + デプロイ用 IAM ロール）をセットアップします。アクセスキーの発行は不要です。
+GitHub Actions (`.github/workflows/sample_s3.yml`) から S3 へキーレスでデプロイするための AWS 側リソース（GitHub OIDC プロバイダ + デプロイ用 IAM ロール）をセットアップします。アクセスキーの発行は不要です。
 
 デプロイ先の S3 バケット自体は既存のものを使用します。ここでは作成しません。
 
@@ -17,7 +17,7 @@ terraform plan -var="github_repository=owner/repo" -var="bucket_name=<バケッ�
 terraform apply -var="github_repository=owner/repo" -var="bucket_name=<バケット名>"
 ```
 
-- **デプロイするブランチ**：`sample` 以外の場合は `-var="github_branch=<ブランチ名>"` を指定し、呼び出し元のワークフロー（`sample_s3.yml`）の `on.push.branches` と揃えてください
+- **デプロイするブランチ**：`sample` 以外の場合は `-var="github_branch=<ブランチ名>"` を指定し、ワークフローの `on.push.branches` と揃えてください
 - **OIDC プロバイダが作成済みの場合**：GitHub の OIDC プロバイダは AWS アカウントに 1 つしか作れません。既にあるアカウントでは `-var="create_oidc_provider=false"` を指定してください
 
 ### 2026-07-15 以降に作成したリポジトリの場合
