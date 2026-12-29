@@ -89,9 +89,12 @@ NEXT_PUBLIC_BASE_PATH=/myapp pnpm build
 
 Firebase Hosting の場合、アクセス制限は付かないため、URL を知っていれば誰でも閲覧できます。制限が必要な場合は、別のホスティング環境を使ってください。
 
-### Lint / Test
+### Lint / 型チェック / Test
 
 ```bash
 pnpm lint
+pnpm typecheck
 pnpm test
 ```
+
+プルリクエストでは、`.github/workflows/check.yml` が型チェック・テスト・ビルドを実行します。

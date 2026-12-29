@@ -1,0 +1,29 @@
+name: check
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+# 同じPRに続けてpushした場合、古い実行は打ち切る
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/setup
+
+      - name: type check
+        run: pnpm run typecheck
+
+      - name: test
+        run: pnpm run test
+
+      - name: build
+        run: pnpm run build

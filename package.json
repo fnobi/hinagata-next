@@ -4,7 +4,9 @@
   "packageManager": "pnpm@11.28.12",
   "scripts": {
     "dev": "pnpm --filter @hinagata-next/web dev",
-    "build": "pnpm --filter @hinagata-next/web build"
+    "build": "pnpm --filter @hinagata-next/web build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test"
   },
   "devDependencies": {
     "firebase-tools": "^15.36.0"
